@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 (2026-12-27)
+
+- The starter preset is picked from a grouped list of all 37 exercises, or the teacher pastes a custom starter circuit, which is validated.
+- A submission may have up to 256 KB (was 64 KB); a larger one is rejected with a message instead of being saved empty.
+- The workspace is loaded only when it is needed.
+- PHPUnit tests.
+- Requires filter_logiclab 0.5.0.
+
 ## 0.1.0 (2026-12-15)
 
 - First release: LogicLab as an assignment submission type. Students design and simulate a digital logic circuit directly in the assignment.
