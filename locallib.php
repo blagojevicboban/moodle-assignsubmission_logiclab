@@ -34,8 +34,8 @@ class assign_submission_logiclab extends assign_submission_plugin {
     /** @var string Name of the form field holding the serialized submission payload. */
     const FIELD = 'assignsubmission_logiclab_data';
 
-    /** @var int Maximum serialized submission size in bytes. */
-    const MAX_BYTES = 65536;
+    /** @var int Maximum serialized submission size in bytes (256 KB). */
+    const MAX_BYTES = 262144;
 
     /**
      * Get the name of the submission plugin.
@@ -63,7 +63,7 @@ class assign_submission_logiclab extends assign_submission_plugin {
      * @param string $raw
      * @return array [string $cleanpayload, int $count]
      */
-    protected function parse_payload(string $raw): array {
+    protected static function parse_payload(string $raw): array {
         $trimmed = trim($raw);
         if ($trimmed === '' || strlen($trimmed) > self::MAX_BYTES) {
             return ['', 0];
@@ -80,6 +80,63 @@ class assign_submission_logiclab extends assign_submission_plugin {
     }
 
     /**
+     * Form rule: is the custom starter circuit empty or a valid circuit?
+     *
+     * @param mixed $value
+     * @return bool
+     */
+    public static function valid_starter($value): bool {
+        $value = trim((string) $value);
+        return $value === '' || self::parse_payload($value)[1] > 0;
+    }
+
+    /**
+     * Grouped starter circuit presets using filter_logiclab localized titles.
+     *
+     * @return array<string, array<string, string>>
+     */
+    public static function preset_options(): array {
+        $groups = [
+            'group_basic' => [
+                'p01_basic_gates', 'p02_xor_xnor', 'p03_de_morgan', 'p04_nand_universal',
+                'p05_nor_universal', 'p06_minimisation',
+            ],
+            'group_arith' => [
+                'p07_half_adder', 'p08_full_adder', 'p09_adder_2bit', 'p10_adder_4bit', 'p11_comparator_2bit',
+            ],
+            'group_msi' => [
+                'p12_mux_2to1', 'p13_mux_4to1', 'p14_decoder_2to4', 'p15_bcd_7seg', 'p16_majority',
+                'p28_tristate_bus', 'p29_ic_full_adder', 'p30_bus_inverter', 'p31_alu', 'p33_rom_display',
+            ],
+            'group_seq' => [
+                'p17_sr_latch', 'p18_d_flip_flop', 'p19_jk_flip_flop', 'p20_ripple_counter_2bit',
+                'p21_sync_counter_3bit', 'p22_shift_register', 'p32_ram',
+            ],
+            'group_project' => [
+                'p23_code_lock', 'p24_traffic_light', 'p25_alarm',
+            ],
+            'group_debug' => [
+                'p26_fix_full_adder', 'p27_fix_counter',
+            ],
+            'group_dc' => [
+                'p34_dc_ohms_law', 'p35_dc_voltage_divider', 'p36_dc_parallel_kcl', 'p37_dc_led_switch',
+            ],
+        ];
+        $options = [
+            '' => ['' => get_string('preset_blank', 'assignsubmission_logiclab')],
+        ];
+        foreach ($groups as $groupkey => $keys) {
+            $grouplabel = get_string($groupkey, 'filter_logiclab');
+            $items = [];
+            foreach ($keys as $key) {
+                $items[$key] = get_string("preset_{$key}_title", 'filter_logiclab');
+            }
+            $options[$grouplabel] = $items;
+        }
+        return $options;
+    }
+
+    /**
      * Settings for this submission plugin in the assignment form.
      *
      * @param MoodleQuickForm $mform
@@ -87,15 +144,31 @@ class assign_submission_logiclab extends assign_submission_plugin {
      */
     public function get_settings(MoodleQuickForm $mform) {
         $mform->addElement(
-            'text',
+            'selectgroups',
             'assignsubmission_logiclab_preset',
             get_string('preset', 'assignsubmission_logiclab'),
-            ['size' => 30]
+            self::preset_options()
         );
-        $mform->setType('assignsubmission_logiclab_preset', PARAM_ALPHANUMEXT);
         $mform->addHelpButton('assignsubmission_logiclab_preset', 'preset', 'assignsubmission_logiclab');
         $mform->setDefault('assignsubmission_logiclab_preset', (string) $this->get_config('preset'));
         $mform->hideIf('assignsubmission_logiclab_preset', 'assignsubmission_logiclab_enabled', 'notchecked');
+
+        $mform->addElement(
+            'textarea',
+            'assignsubmission_logiclab_startercircuit',
+            get_string('startercircuit', 'assignsubmission_logiclab'),
+            ['rows' => 4, 'cols' => 60, 'class' => 'text-monospace']
+        );
+        $mform->setType('assignsubmission_logiclab_startercircuit', PARAM_RAW);
+        $mform->addRule(
+            'assignsubmission_logiclab_startercircuit',
+            get_string('error_startercircuit', 'assignsubmission_logiclab', (int) round(self::MAX_BYTES / 1024)),
+            'callback',
+            [self::class, 'valid_starter']
+        );
+        $mform->addHelpButton('assignsubmission_logiclab_startercircuit', 'startercircuit', 'assignsubmission_logiclab');
+        $mform->setDefault('assignsubmission_logiclab_startercircuit', (string) $this->get_config('startercircuit'));
+        $mform->hideIf('assignsubmission_logiclab_startercircuit', 'assignsubmission_logiclab_enabled', 'notchecked');
 
         $mform->addElement(
             'advcheckbox',
@@ -125,6 +198,9 @@ class assign_submission_logiclab extends assign_submission_plugin {
      */
     public function save_settings(stdClass $data) {
         $this->set_config('preset', trim((string) ($data->assignsubmission_logiclab_preset ?? '')));
+        // The form rule has already rejected an invalid circuit with a message.
+        [$starter] = self::parse_payload((string) ($data->assignsubmission_logiclab_startercircuit ?? ''));
+        $this->set_config('startercircuit', $starter);
         $this->set_config('showanalyzer', empty($data->assignsubmission_logiclab_showanalyzer) ? 0 : 1);
         $this->set_config('showpresets', empty($data->assignsubmission_logiclab_showpresets) ? 0 : 1);
         return true;
@@ -154,7 +230,10 @@ class assign_submission_logiclab extends assign_submission_plugin {
             'static',
             'assignsubmission_logiclab_host',
             get_string('submissionlabel', 'assignsubmission_logiclab'),
-            html_writer::div('', 'assignsubmission_logiclab_container', ['id' => $hostid])
+            html_writer::div('', 'assignsubmission_logiclab_container', [
+                'id' => $hostid,
+                'data-circuit' => (string) $this->get_config('startercircuit'),
+            ])
         );
         $show = $this->get_config('showanalyzer');
         $args = [
@@ -178,7 +257,12 @@ class assign_submission_logiclab extends assign_submission_plugin {
     public function save(stdClass $submission, stdClass $data) {
         global $DB;
         $raw = (string) ($data->{self::FIELD} ?? '');
-        [$payload, $count] = $this->parse_payload($raw);
+        if (strlen(trim($raw)) > self::MAX_BYTES) {
+            $maxkb = (int) round(self::MAX_BYTES / 1024);
+            $this->set_error(get_string('error_toolarge', 'assignsubmission_logiclab', $maxkb));
+            return false;
+        }
+        [$payload, $count] = self::parse_payload($raw);
         $existing = $this->get_record((int) $submission->id);
         if ($existing) {
             $existing->payload = $payload;
@@ -223,12 +307,11 @@ class assign_submission_logiclab extends assign_submission_plugin {
             return '';
         }
         $hostid = 'assignsubmission_logiclab_view_' . (int) $submission->id;
-        $args = [
-            $hostid,
-            (string) $rec->payload,
-        ];
-        $PAGE->requires->js_call_amd('assignsubmission_logiclab/editor', 'initViewer', $args);
-        return html_writer::div('', 'assignsubmission_logiclab_container', ['id' => $hostid]);
+        $PAGE->requires->js_call_amd('assignsubmission_logiclab/editor', 'initViewer', [$hostid]);
+        return html_writer::div('', 'assignsubmission_logiclab_container', [
+            'id' => $hostid,
+            'data-circuit' => (string) $rec->payload,
+        ]);
     }
 
     /**

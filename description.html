@@ -6,11 +6,14 @@
     <a href="https://moodle.org" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/Moodle-4.5%20to%205.3-orange.svg" alt="Moodle 4.5 to 5.3"></a>
     <a href="https://github.com/blagojevicboban/moodle-assignsubmission_logiclab" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/License-GPL%20v3-blue.svg" alt="License GPL v3"></a>
   </div>
+  <p><strong>Live demo:</strong> <a href="https://demo.codelabedu.com/course/view.php?id=14" target="_blank" rel="noreferrer noopener">LogicLab English demo</a> | <a href="https://demo.codelabedu.com/course/view.php?id=15" target="_blank" rel="noreferrer noopener">LogicLab Serbian demo</a> (guest access, or log in as teacher / Demo-2026).</p>
 
   <hr>
-  <p><strong>What's New in v0.1.0</strong></p>
+  <p><strong>What's New in 0.2.0</strong></p>
   <ul>
-    <li><strong>First release:</strong> LogicLab as an assignment submission type, with the viewer for the teacher in the grader, backup and restore, and the Privacy API.</li>
+    <li><strong>Grouped preset selector and custom starter circuit:</strong> Pick from all 37 exercises grouped by topic or paste a custom starter circuit JSON with validation.</li>
+    <li><strong>Larger circuits &amp; clear size validation:</strong> Raised submission limit from 64 KB to 256 KB with a clear validation message instead of silently saving an empty submission.</li>
+    <li><strong>PHPUnit test suite &amp; lazy workspace loading:</strong> Full automated test coverage and on-demand workspace loading.</li>
   </ul>
 
   <hr>
@@ -20,6 +23,16 @@
     <li><strong>Analysis tools:</strong> an optional analyser shows the truth table, the Karnaugh map and the Boolean expression of the circuit.</li>
     <li><strong>For the teacher:</strong> each circuit opens in the grader and can be tested again, next to the rubric and the feedback.</li>
     <li><strong>Standard Moodle behaviour:</strong> drafts and new attempts, copy of a submission, marking workflow, backup and restore, the privacy export and deletion work as in any assignment.</li>
+  </ul>
+
+  <hr>
+  <p><strong>The LogicLab plugins</strong></p>
+  <p>LogicLab has four plugins that work together. Install the filter first.</p>
+  <ul>
+    <li><strong>LogicLab Viewer (filter_logiclab):</strong> the simulator and 37 exercises. Runs in the browser; nothing to install on a server.</li>
+    <li><strong>LogicLab for TinyMCE (tiny_logiclab):</strong> a TinyMCE button that inserts and edits circuits in pages, books, lessons and quiz text.</li>
+    <li><strong>LogicLab circuit question type (qtype_logiclab):</strong> auto-graded digital and DC circuit questions; the PHP server recomputes the grade from the submitted circuit.</li>
+    <li><strong>LogicLab circuit submission (assignsubmission_logiclab):</strong> assignment submission plugin where students submit circuits and teachers test them interactively in the grader. (this plugin)</li>
   </ul>
 
   <hr>
@@ -42,4 +55,5 @@
     Source and issues: <a href="https://github.com/blagojevicboban/moodle-assignsubmission_logiclab" target="_blank" rel="noreferrer noopener">github.com/blagojevicboban/moodle-assignsubmission_logiclab</a><br>
     Licensed under the GNU GPL v3 or later.</p>
   <p><strong>Learn more:</strong> <a href="https://codelabedu.com/logic-circuit-simulator-moodle" target="_blank" rel="noreferrer noopener">LogicLab for Moodle</a>, <a href="https://codelabedu.com/play-logiclab" target="_blank" rel="noreferrer noopener">LogicLab playground, no account needed</a>, <a href="https://codelabedu.com/packs" target="_blank" rel="noreferrer noopener">free question packs</a>.</p>
+  <p><strong>Video</strong></p><p><a href="https://youtu.be/rA227_WKx6k" target="_blank" rel="noreferrer noopener"><img src="https://i.ytimg.com/vi/rA227_WKx6k/hqdefault.jpg" alt="LogicLab for Moodle: Digital Logic and DC Circuit Simulator, Adders, Flip-Flops, ROM, Auto-Grading" width="480" height="360"></a></p><p><a href="https://youtu.be/rA227_WKx6k" target="_blank" rel="noreferrer noopener">LogicLab for Moodle: Digital Logic and DC Circuit Simulator, Adders, Flip-Flops, ROM, Auto-Grading</a></p>
 </div>

@@ -20,7 +20,6 @@
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-import {Workspace} from 'filter_logiclab/ui/workspace';
 import {load as loadStrings} from 'filter_logiclab/ui/langload';
 
 const EMPTY_CIRCUIT = {schema: 'logiclab-v1', nodes: [], wires: []};
@@ -53,13 +52,17 @@ const parseCircuit = (raw) => {
  * @param {boolean} showPresets
  */
 export const initEditor = async(hostId, fieldName, presetId = '', showAnalyzer = true, showPresets = false) => {
-    await loadStrings();
+    const [, {Workspace}] = await Promise.all([
+        loadStrings(),
+        import('filter_logiclab/ui/workspace-lazy'),
+    ]);
     const host = document.getElementById(hostId);
     const input = document.querySelector(`input[name="${fieldName}"]`);
     if (!host || !input) {
         return;
     }
     const saved = parseCircuit(input.value);
+    const starter = parseCircuit(host.dataset.circuit || '');
     const opts = {
         editable: true,
         analyzer: Boolean(showAnalyzer),
@@ -70,6 +73,8 @@ export const initEditor = async(hostId, fieldName, presetId = '', showAnalyzer =
     };
     if (saved) {
         opts.circuit = saved;
+    } else if (starter) {
+        opts.circuit = starter;
     } else if (presetId) {
         opts.preset = presetId;
     } else {
@@ -88,10 +93,13 @@ export const initEditor = async(hostId, fieldName, presetId = '', showAnalyzer =
  * @param {string} hostId
  * @param {string} payload
  */
-export const initViewer = async(hostId, payload) => {
-    await loadStrings();
+export const initViewer = async(hostId, payload = '') => {
+    const [, {Workspace}] = await Promise.all([
+        loadStrings(),
+        import('filter_logiclab/ui/workspace-lazy'),
+    ]);
     const host = document.getElementById(hostId);
-    const circuit = parseCircuit(payload);
+    const circuit = parseCircuit(payload || (host ? host.dataset.circuit : ''));
     if (!host || !circuit) {
         return;
     }
